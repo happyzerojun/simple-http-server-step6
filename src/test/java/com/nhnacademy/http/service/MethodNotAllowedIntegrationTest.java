@@ -54,13 +54,35 @@ public class MethodNotAllowedIntegrationTest {
         log.debug("response:{}",response.body());
 
         //TODO#107- response.statusCode() ==  405 검증 합니다.
+        /*  [해석]
+            - 단위 테스트(mock)가 아니라 실제 서버(9999 port)를 띄우고 진짜 HTTP 요청을 보내는 통합 테스트입니다.
+            - POST /index.html -> IndexHttpService.doPost() 예외 -> HttpJob이 잡아서 MethodNotAllowedService로 응답
+              -> 전체 흐름(HttpJob 라우팅 + 예외 처리)이 올바르게 동작하면 status code 405를 받습니다.
+        */
+        Assertions.assertEquals(405, response.statusCode());
 
     }
     @Test
     @DisplayName("doPost : 405 method not allowed , /info.html")
     void doPost2() throws URISyntaxException, IOException, InterruptedException {
         //TODO#108 - /info.html은 doGet 구현 되어있습니다. POST 요청을 했을 때 response.statusCode() == 405인지 검증 합니다.
+        /*  [해석]
+            - doPost1과 같은 흐름을 /info.html 로 검증합니다.
+            - InfoHttpService도 doGet()만 구현했으므로 POST 요청은 405 응답이 와야 합니다.
+        */
+        HttpClient httpClient = HttpClient.newHttpClient();
+        String url = String.format("http://localhost:%d/info.html",TEST_PORT);
+        log.debug("url:{}",url);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(new URI(url))
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
 
+        HttpResponse<String> response = httpClient.send(request,HttpResponse.BodyHandlers.ofString());
+
+        log.debug("response:{}",response.body());
+
+        Assertions.assertEquals(405, response.statusCode());
     }
 
     @AfterAll

@@ -67,8 +67,13 @@ class NotFoundHttpServiceTest {
         log.debug("response:{}",response);
 
         //TODO#105- response 검증, httpStatuscode: 404, description: Not Found 검증 합니다.
+        /*  [해석]
+            - /something.html 처럼 없는 파일 요청 -> NotFoundHttpService가 /404.html 을 응답합니다.
+            - status line "HTTP/1.0 404 Not Found"에서 "404", "Not Found"를 검증합니다.
+        */
         Assertions.assertAll(
-
+                ()->Assertions.assertTrue(response.contains(String.valueOf(ResponseUtils.HttpStatus.NOT_FOUND.getCode()))),
+                ()->Assertions.assertTrue(response.contains(ResponseUtils.HttpStatus.NOT_FOUND.getDesription()))
         );
     }
 }

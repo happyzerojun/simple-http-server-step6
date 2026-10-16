@@ -72,8 +72,12 @@ class InfoHttpServiceTest {
         log.debug("response:{}",response);
 
         //TODO#103- response 검증, httpStatuscode: 200, description: OK 검증 합니다.
+        /*  [해석]
+            - stringWriter에 쌓인 응답의 status line "HTTP/1.0 200 OK"에서 "200", "OK"를 검증합니다.
+        */
         Assertions.assertAll(
-
+                ()->Assertions.assertTrue(response.contains(String.valueOf(ResponseUtils.HttpStatus.OK.getCode()))),
+                ()->Assertions.assertTrue(response.contains(ResponseUtils.HttpStatus.OK.getDesription()))
         );
     }
 
@@ -81,7 +85,14 @@ class InfoHttpServiceTest {
     @DisplayName("doPost : 405 method not allowed")
     void doPost(){
         //TODO#104- response 검증,  request method = POST, RuntimeException이 발생 합니다.
+        /*  [해석]
+            - doGet()만 구현된 서비스에 POST 요청 -> default doPost()가 "405 - Method Not Allowd" RuntimeException 발생.
+        */
         Mockito.when(httpRequest.getMethod()).thenReturn("POST");
+
+        Assertions.assertThrows(RuntimeException.class, ()->{
+            httpService.service(httpRequest,httpResponse);
+        });
 
     }
 }

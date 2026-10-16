@@ -69,9 +69,13 @@ class MethodNotAllowedServiceTest {
         log.debug("response:{}",response);
 
         //TODO#106- response 검증, httpStatuscode: 405, description: Method Not Allowed 검증 합니다.
-
+        /*  [해석]
+            - MethodNotAllowedService는 service()를 직접 override 했으므로 GET 요청이어도 405 페이지를 응답합니다.
+            - status line "HTTP/1.0 405 Method Not Allowed"에서 "405", "Method Not Allowed"를 검증합니다.
+        */
         Assertions.assertAll(
-
+                ()->Assertions.assertTrue(response.contains(String.valueOf(ResponseUtils.HttpStatus.METHOD_NOT_ALLOWED.getCode()))),
+                ()->Assertions.assertTrue(response.contains(ResponseUtils.HttpStatus.METHOD_NOT_ALLOWED.getDesription()))
         );
     }
 }

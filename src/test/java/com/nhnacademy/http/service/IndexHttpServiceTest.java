@@ -74,8 +74,15 @@ class IndexHttpServiceTest {
 
         log.debug("response:{}",response);
         //TODO#101- response 검증, httpStatuscode: 200, description: OK 검증 합니다.
+        /*  [해석]
+            - httpResponse.getWriter()가 StringWriter를 감싼 PrintWriter를 반환하도록 mocking 되어 있으므로
+              service()가 write한 응답 전체(header + body)가 stringWriter에 문자열로 쌓입니다.
+            - 응답의 첫 줄(status line)이 "HTTP/1.0 200 OK" 이므로 "200"과 "OK"가 포함되어 있는지 검증합니다.
+            - assertAll은 중간 검증이 실패해도 나머지 검증까지 모두 실행한 뒤 결과를 한꺼번에 보고합니다.
+        */
         Assertions.assertAll(
-
+                ()->Assertions.assertTrue(response.contains(String.valueOf(ResponseUtils.HttpStatus.OK.getCode()))),
+                ()->Assertions.assertTrue(response.contains(ResponseUtils.HttpStatus.OK.getDesription()))
         );
     }
 
@@ -83,8 +90,16 @@ class IndexHttpServiceTest {
     @DisplayName("doPost : 405 method not allowed")
     void doPost(){
         //TODO#102- response 검증,  request method = POST, RuntimeException이 발생 합니다.
+        /*  [해석]
+            - IndexHttpService는 doGet()만 구현했습니다.
+            - POST 요청이면 service() -> doPost() 호출 -> HttpService의 default doPost()가 RuntimeException을 던집니다.
+            - assertThrows로 "예외가 발생하는 것"이 정상 동작임을 검증합니다.
+        */
         Mockito.when(httpRequest.getMethod()).thenReturn("POST");
 
+        Assertions.assertThrows(RuntimeException.class, ()->{
+            httpService.service(httpRequest,httpResponse);
+        });
 
     }
 
